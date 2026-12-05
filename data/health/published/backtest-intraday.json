@@ -1,0 +1,1 @@
+{"workflow": "backtest-intraday", "at": "2026-12-05T17:14:25+05:30", "run": "47515651755", "files": ["data/backtest_gold_intraday.json", "data/backtest_gold_intraday_trades.json", "data/backtest_intraday.json", "data/backtest_intraday_trades.json", "data/backtest_options.json", "data/backtest_options_trades.json"], "n": 6}
