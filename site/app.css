@@ -1260,3 +1260,93 @@ kbd{font:600 11.5px var(--mono);padding:2px 7px;border-radius:6px;border:1px sol
 .lock-box input{width:100%;text-align:center;font-size:20px;letter-spacing:.3em;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--txt)}
 .lock-box p{font-size:12px;margin:0}
 @media (max-width:430px){.gbar{grid-template-columns:84px minmax(0,1fr) auto}.j3-row>*{flex:1 1 100%}}
+
+/* ===================== 10 Dec 2026: top drop-down navigation, hidden scrollbars, compact status box, live 3D brand ===================== */
+/* no sidebar any more: the page uses the full width */
+html .app,html.side-mini .app{display:block!important;grid-template-columns:none!important}
+aside.side,.side-mini-b{display:none!important}
+.main{min-height:100vh}
+.foot-note{padding:18px 22px 28px;font-size:11.5px;color:var(--ink-3);text-align:center;opacity:.75}
+@media (max-width:980px){.foot-note{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}}
+.filters-sticky{top:var(--top-h,58px)}
+
+/* scrollbars hidden everywhere (scrolling with the wheel, trackpad, touch and keys still works) */
+html,body,*{scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{width:0!important;height:0!important;display:none;background:transparent}
+
+/* top bar: brand on the left, everything else on the right */
+.top{flex-wrap:wrap;row-gap:0;padding-top:8px;padding-bottom:0}
+.top>.mob-brand{display:none!important}
+.top .ttl{display:none}
+.top .statbox{margin-left:auto}
+.top>.btn,.top>.statbox,.top>.brand3d,.top>#backB{margin-bottom:8px}
+@media (max-width:980px){.top{padding-bottom:0}.top .ttl{display:block;visibility:hidden;flex:1;min-width:0}.top .statbox{margin-left:0}}
+
+/* the status box: one small box instead of three big pills */
+.statbox{display:inline-flex;align-items:center;gap:0;height:28px;padding:0 4px;border:1px solid var(--lux-line,var(--line));border-radius:9px;background:var(--lux-glass,var(--panel));max-width:100%;overflow:hidden}
+.statbox .pill{border:0!important;background:transparent!important;box-shadow:none!important;padding:0 8px!important;height:22px;font-size:11px!important;font-weight:500;letter-spacing:.01em;gap:5px;color:var(--ink-2);border-radius:6px}
+.statbox .pill+.pill{border-left:1px solid var(--lux-line,var(--line))!important;border-radius:0}
+.statbox .pill i{width:6px;height:6px}
+.statbox .pill a{color:inherit}
+.statbox button.pill{cursor:pointer}
+.statbox button.pill:hover{color:var(--ink)}
+@media (max-width:430px){.statbox{height:26px}.statbox .pill{padding:0 6px!important}#mkt span{display:none}}
+
+/* drop-down navigation (desktop) */
+.topnav{flex-basis:100%;display:flex;align-items:stretch;gap:2px;margin:0 -8px;padding:0 0 0;height:42px;border-top:1px solid var(--lux-line,var(--line))}
+.tn-g{position:relative;display:flex}
+.tn-b,.tn-solo{display:flex;align-items:center;gap:7px;padding:0 12px;border:0;background:transparent;color:var(--ink-2);font:500 13.5px var(--sans,inherit);text-decoration:none;cursor:pointer;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.tn-b svg,.tn-solo svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.tn-b .tn-chev{width:13px;height:13px;opacity:.6;transition:transform .2s}
+.tn-g.open .tn-b .tn-chev{transform:rotate(180deg)}
+.tn-b:hover,.tn-solo:hover,.tn-g.open .tn-b{color:var(--ink)}
+.tn-g.on .tn-b,.tn-solo.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tn-b:focus-visible,.tn-solo:focus-visible,.tn-m a:focus-visible{outline:2px solid var(--accent,var(--ink));outline-offset:-2px;border-radius:6px}
+.tn-m{position:absolute;top:calc(100% + 4px);left:0;z-index:60;min-width:210px;padding:6px;border:1px solid var(--lux-line-2,var(--line));border-radius:12px;background:color-mix(in srgb,var(--lux-bg,var(--panel)) 94%,transparent);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 18px 40px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .14s,transform .14s,visibility 0s .14s}
+.tn-g.open .tn-m{opacity:1;visibility:visible;transform:none;transition:opacity .14s,transform .14s}
+.tn-m a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-size:13.5px;font-weight:500;white-space:nowrap}
+.tn-m a svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tn-m a .tn-chk{width:14px;height:14px;stroke-width:2.4;opacity:0}
+.tn-m a.on .tn-chk{opacity:1}
+.tn-m a:hover,.tn-m a.on{background:var(--lux-glass-hot,var(--panel-2));color:var(--ink)}
+.tn-m a .cnt{margin-left:auto;font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;background:var(--panel-2);color:var(--ink-3)}
+@media (max-width:980px){.topnav{display:none}}
+@media (min-width:981px) and (max-width:1120px){.tn-b,.tn-solo{padding:0 9px;font-size:13px}.tn-b svg:not(.tn-chev),.tn-solo svg{display:none}}
+
+/* live 3D brand: a turning glass cube and a prism that turns through scanner, journal, analytics */
+.brand3d{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);margin-right:10px;min-width:0;perspective:600px}
+.cube3d{--s:32px;--tx:-22deg;--ty:0deg;width:var(--s);height:var(--s);flex:none;perspective:340px;display:block}
+.cube-in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(var(--tx)) rotateY(var(--ty));animation:cubeSpin 14s cubic-bezier(.65,0,.35,1) infinite}
+.cube3d[style] .cube-in{animation-play-state:paused;transition:transform .25s ease-out}
+.cube-f{position:absolute;inset:0;display:grid;place-items:center;font:700 12px/1 var(--disp);font-style:normal;letter-spacing:.02em;color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 55%,transparent);border-radius:7px;background:linear-gradient(145deg,color-mix(in srgb,var(--ink) 16%,transparent),color-mix(in srgb,var(--ink) 4%,transparent));box-shadow:inset 0 0 10px color-mix(in srgb,var(--ink) 12%,transparent);backface-visibility:visible;backdrop-filter:blur(2px)}
+.cube-f svg{width:62%;height:62%;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cube-f1{transform:translateZ(calc(var(--s) / 2));background:var(--ink);color:var(--bg,#000)}
+.cube-f2{transform:rotateY(90deg) translateZ(calc(var(--s) / 2))}
+.cube-f3{transform:rotateY(180deg) translateZ(calc(var(--s) / 2))}
+.cube-f4{transform:rotateY(-90deg) translateZ(calc(var(--s) / 2))}
+.cube-f5{transform:rotateX(90deg) translateZ(calc(var(--s) / 2))}
+.cube-f6{transform:rotateX(-90deg) translateZ(calc(var(--s) / 2))}
+@keyframes cubeSpin{0%,14%{transform:rotateX(-22deg) rotateY(0)}25%,39%{transform:rotateX(-22deg) rotateY(-90deg)}50%,64%{transform:rotateX(-22deg) rotateY(-180deg)}75%,89%{transform:rotateX(-22deg) rotateY(-270deg)}100%{transform:rotateX(-22deg) rotateY(-360deg)}}
+.brand-txt{display:flex;flex-direction:column;min-width:0;line-height:1}
+.w3d{position:relative;font:800 16px/1.05 var(--disp);font-stretch:118%;letter-spacing:.01em;background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 40%,color-mix(in srgb,var(--ink) 45%,transparent) 50%,var(--ink) 60%,var(--ink) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 color-mix(in srgb,var(--ink) 30%,transparent)) drop-shadow(0 2px 0 rgba(0,0,0,.45)) drop-shadow(0 5px 6px rgba(0,0,0,.35));animation:brandShine 7s ease-in-out infinite;transform:perspective(400px) rotateX(10deg);transform-origin:50% 100%}
+@keyframes brandShine{0%,60%{background-position:120% 0}100%{background-position:-130% 0}}
+.prism{--h:13px;position:relative;display:block;height:var(--h);width:74px;margin-top:4px;perspective:200px}
+.prism-in{position:absolute;inset:0;transform-style:preserve-3d;animation:prismTurn 9s cubic-bezier(.7,0,.3,1) infinite}
+.prism-in em{position:absolute;inset:0;font:500 10.5px/var(--h) var(--sans,inherit);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);backface-visibility:hidden;white-space:nowrap}
+.prism-in em:nth-child(1){transform:rotateX(0) translateZ(calc(var(--h) * .29))}
+.prism-in em:nth-child(2){transform:rotateX(-120deg) translateZ(calc(var(--h) * .29))}
+.prism-in em:nth-child(3){transform:rotateX(-240deg) translateZ(calc(var(--h) * .29))}
+@keyframes prismTurn{0%,28%{transform:rotateX(0)}33%,61%{transform:rotateX(120deg)}66%,94%{transform:rotateX(240deg)}100%{transform:rotateX(360deg)}}
+:root[data-calm] .cube-in,:root[data-calm] .prism-in,:root[data-calm] .w3d{animation:none!important}
+@media (prefers-reduced-motion: reduce){.cube-in,.prism-in,.w3d{animation:none!important}}
+@media (max-width:980px){.brand3d{gap:8px;margin-right:4px}.cube3d{--s:26px}.cube-f{font-size:10px;border-radius:6px}}
+@media (max-width:560px){.brand3d .brand-txt{display:none}}
+@media print{.topnav,.statbox,.foot-note{display:none!important}}
+.prism{overflow:hidden}
+:root[data-theme="light"] .w3d{filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 2px 0 rgba(0,0,0,.14)) drop-shadow(0 4px 5px rgba(0,0,0,.10))}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .w3d{filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 2px 0 rgba(0,0,0,.14)) drop-shadow(0 4px 5px rgba(0,0,0,.10))}}
+:root[data-theme="light"] .cube-f{box-shadow:inset 0 0 8px rgba(0,0,0,.06);backdrop-filter:none}
+.w3d{transform:none}
+:root[data-theme="light"] .w3d{filter:drop-shadow(0 1px 0 rgba(0,0,0,.10)) drop-shadow(0 2px 1px rgba(0,0,0,.06))}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .w3d{filter:drop-shadow(0 1px 0 rgba(0,0,0,.10)) drop-shadow(0 2px 1px rgba(0,0,0,.06))}}
+html{scroll-padding-top:calc(var(--top-h,58px) + 8px)}
