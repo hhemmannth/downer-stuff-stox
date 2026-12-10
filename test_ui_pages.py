@@ -70,7 +70,7 @@ try:
                     check(f'{label}: side panels only on wide screens', pg.locator('#railL').is_visible() == label.startswith('wide') and pg.locator('#railR').is_visible() == label.startswith('wide'))
                 if label.startswith('wide'):                                            # v37 side panels: content on every page, never over the page
                     g = pg.evaluate("(() => { const L = document.querySelector('#railL').getBoundingClientRect(), R = document.querySelector('#railR').getBoundingClientRect(), P = document.querySelector('#page').getBoundingClientRect(); return { l: document.querySelectorAll('#railL .rw').length, r: document.querySelectorAll('#railR .rw').length, ok: P.left >= L.right - 1 && P.right <= R.left + 1 }; })()")
-                    check(f'{label}: {r} has both side panels beside the page', g['l'] >= 4 and g['r'] == 3 and g['ok'], g)
+                    check(f'{label}: {r} has both side panels beside the page', g['l'] == 3 and g['r'] == 3 and g['ok'], g)
                 if not label.startswith(('desktop', 'wide')): check(f'{label}: {r} fits the screen width', pg.evaluate('document.documentElement.scrollWidth') <= vw[0] + 2, pg.evaluate('document.documentElement.scrollWidth'))
             real = sorted(set(e for e in errs if 'Failed to load resource' not in e and 'favicon' not in e))
             check(f'{label}: no console errors on any page', not real, real[:5]); ctx.close()

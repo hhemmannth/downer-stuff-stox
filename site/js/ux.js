@@ -8,7 +8,7 @@ const UX_KEY = 'ds_ux_v1';
 const DEF = { preset: 'midnight', accent: 'mono', cb: false, calm: false, density: 'comfortable', text: 'm', priv: false, softRed: true, dimOff: true, collapse: {} };
 const U = App.ux = { get: () => Object.assign({}, DEF, store.get(UX_KEY, {}) || {}) };
 U.set = (k, v) => { const p = U.get(); p[k] = v; store.set(UX_KEY, p); U.apply(); };
-U.VERSION = 37;
+U.VERSION = 38;
 
 /* ---------- appearance (items 2, 26, 28, 51-56, 60, 79, 246) ---------- */
 U.lowPower = () => { const p = U.get(); return p.calm || (matchMedia('(pointer:coarse)').matches && (navigator.connection && navigator.connection.saveData)); };
@@ -153,6 +153,12 @@ addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLower
 
 /* ---------- "What's new" after each update (item 300) ---------- */
 U.CHANGES = [
+  [38, '10 Dec 2026', [
+    'Fixed: the drop-down menus opened underneath the side panels. They now always open on top.',
+    'Fixed: glossary words inside help text (for example EMA) could float over other lines.',
+    'Smoother: changing pages cross-fades instead of going blank, and fresh data no longer makes the side panels or the 3D models flash.',
+    'Calmer side panels: three cards a side, larger text, more space; the checklist folds into one line until you open it.',
+    'Sharper text: Inter for all text, crisper on Windows and at small sizes. Headings keep Archivo.']],
   [37, '10 Dec 2026', [
     'Side panels on wide screens (1500 px and up), and they follow the page you are on. Left: your two-trades-a-day ring, a 24-hour market clock with live countdowns (NSE, or the London and New York opens on Gold) and a 5-point checklist before you trade. Right: the next best A+ setup for that page with its key levels, your performance curve for that segment, and market plus upcoming events.',
     '"I took this" and "+ Trade" ask for the 5 checks first and warn when your two trades are used. A second tap goes through, for logging an earlier trade.',

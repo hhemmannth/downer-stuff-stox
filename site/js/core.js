@@ -261,9 +261,10 @@ App.render = () => {
   const now0 = performance.now(), moved = App._lastPage !== page, fresh = moved || now0 - (App._movedAt || 0) < 1500, tok = App._rtok = (App._rtok || 0) + 1;   // fresh: a page just opened, or its data arrived right after
   if (moved) App._movedAt = now0;
   App._orbs.forEach(f => f()); App._orbs = [];                                               // stop the old page's orbs now
-  if (moved) { App._calmUntil = performance.now() + 260; try { el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: (App.ux && App.ux.reduced && App.ux.reduced()) ? 0 : 180, easing: 'cubic-bezier(.2,.7,.2,1)' }); } catch (e) { } }
-  const art = () => { if (tok !== App._rtok) return; App._fadeNew = fresh; try { App.orbsInit(); } catch (e) { console.error(e); } try { if (App.deco3d) App.deco3d(el); } catch (e) { console.error(e); } };
-  if (fresh) requestAnimationFrame(() => setTimeout(art, 0)); else art();                    // on a new page the orbs and 3D models start after it has painted, so opening a page never waits for them
+  el.classList.toggle('rr', !moved);                                                       // a re-render of the same page replays no entry animations (no flashing)
+  if (moved) { App._calmUntil = performance.now() + 260; if (!App._vt) try { el.animate([{ opacity: .4, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: (App.ux && App.ux.reduced && App.ux.reduced()) ? 0 : 160, easing: 'cubic-bezier(.2,.7,.2,1)' }); } catch (e) { } }   // never fades from blank; with View Transitions the cross-fade does it
+  const art = () => { if (tok !== App._rtok) return; App._fadeNew = moved; try { App.orbsInit(); } catch (e) { console.error(e); } try { if (App.deco3d) App.deco3d(el); } catch (e) { console.error(e); } };
+  if (moved) requestAnimationFrame(() => setTimeout(art, 0)); else art();                    // on a new page the orbs and 3D models start after it has painted, so opening a page never waits for them
   if (App._lastPage !== page) window.scrollTo(0, 0); else window.scrollTo(0, keep);
   App._lastPage = page; paintChrome();
 };
