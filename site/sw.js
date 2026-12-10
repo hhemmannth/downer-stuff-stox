@@ -1,7 +1,7 @@
 /* DownerStuff service worker (items 317, 318, 329). The app opens without signal using the last copy on this phone.
    App files (versioned with ?v=) come from the cache first; data files come from the network first, falling back to the last good copy.
    A new upload changes the version, so the next visit fetches the new files and the page offers a one-tap update. */
-const VERSION = 'ds-v36';
+const VERSION = 'ds-v37';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).catch(() => { })); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
