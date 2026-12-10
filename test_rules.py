@@ -119,9 +119,11 @@ def fake_spot(url):
     if iv == '1d': f = fx.daily_walk(30, 2600, p0=2400.0); f.index = pd.bdate_range(end='2026-11-06', periods=len(f)); fmt = '%Y-%m-%d'; idx = f.index
     elif iv == '1h': f = fx.walk5(3, days=20, start='2026-09-14')[0].resample('60min').agg({'Open': 'first', 'High': 'max', 'Low': 'min', 'Close': 'last', 'Volume': 'sum'}).dropna(); fmt = '%Y-%m-%d %H:%M:%S'; idx = utc(f).index
     else:
-        a5, a15 = fx.tiled(10, days=10, start='2026-09-14'); a5, a15 = shift(a5, 8), shift(a15, 8); f = a15 if iv == '15m' else a5; fmt = '%Y-%m-%d %H:%M:%S'; idx = utc(f).index
+        a5, a15 = fx.tiled(10, days=10, start=GOLD_START); a5, a15 = shift(a5, 8), shift(a15, 8); f = a15 if iv == '15m' else a5; fmt = '%Y-%m-%d %H:%M:%S'; idx = utc(f).index
     vals = [dict(datetime=t.strftime(fmt), open=str(r.Open), high=str(r.High), low=str(r.Low), close=str(r.Close), volume=str(r.Volume)) for t, r in zip(idx, f.itertuples())]
     return dict(meta=dict(symbol='XAU/USD', interval=iv, currency_base='Gold Spot', currency_quote='US Dollar', type='Physical Currency'), values=vals, status='ok')
+# the intraday candles start three weeks before today, so the 60-day window always covers them (the fixed September date aged out in December 2026)
+_t = pd.Timestamp.now(tz='Asia/Kolkata').normalize().tz_localize(None) - pd.Timedelta(days=21); GOLD_START = (_t - pd.Timedelta(days=_t.weekday())).strftime('%Y-%m-%d')
 gold_feed._http = fake_spot
 RD = lambda out, f: json.load(open(os.path.join(out, f)))
 run = lambda seg, out, extra=(): bt.main(['--segment', seg, '--out', out, '--workers', '1', *extra])
