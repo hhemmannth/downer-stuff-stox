@@ -207,7 +207,7 @@ App.charts.savePng = (svg, name, frame, share) => {
   const c = svg.cloneNode(true); c.querySelectorAll('.xh').forEach(x => x.remove()); c.removeAttribute('class');
   c.querySelectorAll('*').forEach(el => ['fill', 'stroke'].forEach(a => { const v = el.getAttribute(a); if (v && v.includes('var(')) el.setAttribute(a, res(v)); }));
   probe.remove(); const vb = svg.viewBox.baseVal, top = frame ? 46 : 0, W = vb.width, H = vb.height + top, sc = 2;
-  c.setAttribute('width', W); c.setAttribute('height', vb.height); c.setAttribute('font-family', 'IBM Plex Sans, Arial, sans-serif');
+  c.setAttribute('width', W); c.setAttribute('height', vb.height); c.setAttribute('font-family', 'Inter, IBM Plex Sans, Arial, sans-serif');
   const xml = new XMLSerializer().serializeToString(c), img = new Image();
   img.onload = () => { const cv = document.createElement('canvas'); cv.width = W * sc; cv.height = H * sc; const x = cv.getContext('2d'); x.scale(sc, sc); x.fillStyle = res('var(--bg)') || '#000'; x.fillRect(0, 0, W, H);
     if (frame) { x.fillStyle = res('var(--ink)'); x.font = '700 16px Arial'; x.fillText(frame.title || '', 8, 20); x.fillStyle = res('var(--ink-3)'); x.font = '12px Arial'; x.fillText(frame.sub || '', 8, 38); x.textAlign = 'right'; x.fillText('DownerStuff · not advice', W - 8, 20); x.textAlign = 'left'; }
