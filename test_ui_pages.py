@@ -51,7 +51,7 @@ try:
     with sync_playwright() as p:
         try: b = p.chromium.launch()
         except Exception as e: print(f'SKIP test_ui_pages: Chromium is not installed ({str(e)[:80]})'); print('\nALL PASSED'); sys.exit(0)
-        for vw, label in (((1400, 1000), 'desktop'), ((390, 844), 'phone'), ((320, 640), 'small phone'), ((1400, 1000), 'desktop dark'), ((390, 844), 'phone dark')):      # both themes (item 459)
+        for vw, label in (((1920, 1080), 'wide'), ((1536, 864), 'wide dark'), ((1400, 1000), 'desktop'), ((390, 844), 'phone'), ((320, 640), 'small phone'), ((1400, 1000), 'desktop dark'), ((390, 844), 'phone dark')):      # both themes (item 459)
             ctx = b.new_context(viewport={'width': vw[0], 'height': vw[1]}); pg = ctx.new_page(); errs = []
             pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None); pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
             pg.route('**/cdn.jsdelivr.net/**', lambda r: r.fulfill(status=200, content_type='application/javascript', body=STUB)); pg.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, body=''))
@@ -63,11 +63,15 @@ try:
                 if 'dark' in label and r == PAGES[0]: check(f'{label}: the dark theme is applied', pg.evaluate("document.documentElement.getAttribute('data-theme')") == 'dark')
                 if r == PAGES[0]:                                                       # 10 Dec 2026 layout: no sidebar, drop-down menus, no scrollbars, status box
                     check(f'{label}: no sidebar; the page uses the full width', pg.locator('aside.side').count() == 0 and pg.evaluate("document.querySelector('.main').getBoundingClientRect().left") < 2)
-                    check(f'{label}: menus on desktop, bottom tabs on phones', pg.locator('.topnav').is_visible() == label.startswith('desktop') and pg.locator('.tabbar').is_visible() != label.startswith('desktop'))
+                    check(f'{label}: menus on desktop, bottom tabs on phones', pg.locator('.topnav').is_visible() == label.startswith(('desktop', 'wide')) and pg.locator('.tabbar').is_visible() != label.startswith(('desktop', 'wide')))
                     check(f'{label}: no scrollbar takes space', pg.evaluate('innerWidth - document.documentElement.clientWidth') == 0)
                     check(f'{label}: status in one small box', pg.locator('.statbox #mkt').count() == 1 and pg.locator('.statbox #syncp').count() == 1 and pg.evaluate("document.querySelector('.statbox').offsetHeight") <= 30)
-                    check(f'{label}: 3D brand present', pg.locator('.brand3d .cube3d .cube-f').count() == 6)
-                if not label.startswith('desktop'): check(f'{label}: {r} fits the screen width', pg.evaluate('document.documentElement.scrollWidth') <= vw[0] + 2, pg.evaluate('document.documentElement.scrollWidth'))
+                    check(f'{label}: live 3D logo drawn', pg.evaluate("(() => { const c = document.querySelector('.brand3d .logo3d canvas'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n > d.length / 40; })()"))
+                    check(f'{label}: side panels only on wide screens', pg.locator('#railL').is_visible() == label.startswith('wide') and pg.locator('#railR').is_visible() == label.startswith('wide'))
+                if label.startswith('wide'):                                            # v37 side panels: content on every page, never over the page
+                    g = pg.evaluate("(() => { const L = document.querySelector('#railL').getBoundingClientRect(), R = document.querySelector('#railR').getBoundingClientRect(), P = document.querySelector('#page').getBoundingClientRect(); return { l: document.querySelectorAll('#railL .rw').length, r: document.querySelectorAll('#railR .rw').length, ok: P.left >= L.right - 1 && P.right <= R.left + 1 }; })()")
+                    check(f'{label}: {r} has both side panels beside the page', g['l'] >= 4 and g['r'] == 3 and g['ok'], g)
+                if not label.startswith(('desktop', 'wide')): check(f'{label}: {r} fits the screen width', pg.evaluate('document.documentElement.scrollWidth') <= vw[0] + 2, pg.evaluate('document.documentElement.scrollWidth'))
             real = sorted(set(e for e in errs if 'Failed to load resource' not in e and 'favicon' not in e))
             check(f'{label}: no console errors on any page', not real, real[:5]); ctx.close()
         b.close()
