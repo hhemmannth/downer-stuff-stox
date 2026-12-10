@@ -56,15 +56,24 @@ const TITLES = { dashboard: 'Today', swing: 'Swing scanner', options: 'Nifty opt
 App.route = () => { const h = location.hash.replace(/^#\/?/, ''); const [p, q] = h.split('?'); return { page: p || 'dashboard', q: new URLSearchParams(q || '') }; };
 App.go = (page, q) => { location.hash = '#/' + page + (q ? '?' + new URLSearchParams(q).toString() : ''); };
 
+/* 10 Dec 2026: the left sidebar is replaced by a row of drop-down menus under the top bar (desktop); phones keep the bottom tab bar.
+   The brand is a live 3D cube with a turning "scanner · journal · analytics" prism. The update / market / sync pills sit in one small box on the right. */
+const CUBE = `<span class="cube3d" aria-hidden="true"><span class="cube-in"><i class="cube-f cube-f1">DS</i><i class="cube-f cube-f2"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 8h-2v7h2M12 3v18M12 6h-2v9h2M18 6v12M18 9h-2v5h2"/></svg></i><i class="cube-f cube-f3"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8M15 7h5v5"/></svg></i><i class="cube-f cube-f4"><svg viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 8h6M9 12h6M9 16h4"/></svg></i><i class="cube-f cube-f5">DS</i><i class="cube-f cube-f6"></i></span></span>`;
+const BRAND = `<a class="brand3d" href="#/dashboard" aria-label="DownerStuff: scanner, journal and analytics. Home">${CUBE}<span class="brand-txt"><b class="w3d" data-t="DownerStuff">DownerStuff</b><span class="prism" aria-hidden="true"><span class="prism-in"><em>scanner</em><em>journal</em><em>analytics</em></span></span></span></a>`;
 function shell() {
-  const nav = NAV.map(([h, items]) => `<div class="nav-h">${h}</div><nav class="nav">${items.map(([k, t, i, star]) => `<a href="#/${k}" data-nav="${k}">${ic(i)}<span>${t}</span>${star ? '<span class="star">primary</span>' : `<span class="cnt" data-cnt="${k}" hidden></span>`}</a>`).join('')}</nav>`).join('');
-  document.body.insertAdjacentHTML('afterbegin', `<div class="app"><aside class="side"><a class="brandmark" href="#/dashboard"><span class="logo">DS</span><span><b>DownerStuff</b><small>scanner · journal · analytics</small></span></a>${nav}
-    <div class="side-foot">Rules-based candidates from your playbook, not advice. Check the chart, results date and news before every trade.</div></aside>
-    <div class="main"><header class="top"><a class="brandmark mob-brand" href="#/dashboard" style="padding:0" aria-label="DownerStuff home"><span class="logo" style="width:30px;height:30px;font-size:13px">DS</span></a><span class="ttl" id="ttl">Today</span>
-      <span class="pill hide-m" id="upd" hidden></span><span class="pill" id="mkt"><i></i><span>…</span></span><button class="pill" id="syncp" type="button" title="Journal sync">…</button>
-      <button class="btn primary sm" id="addTrade" type="button">${ic('plus')}<span class="hide-m">Trade</span></button><button class="btn icon ghost" id="themeB" type="button" aria-label="Switch theme">${ic('moon')}</button><button class="btn icon ghost hide-m" id="refreshB" type="button" aria-label="Refresh data">${ic('refresh')}</button></header>
-      <main class="page" id="page" tabindex="-1"></main></div></div>
+  const chev = '<svg class="tn-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>', chk = '<svg class="tn-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  const item = ([k, t, i, star]) => `<a href="#/${k}" data-nav="${k}" role="menuitem">${chk}${ic(i)}<span>${t}</span>${star ? '' : `<span class="cnt" data-cnt="${k}" hidden></span>`}</a>`;
+  const nav = NAV.map(([h, items], gi) => items.length === 1 ? `<a class="tn-g tn-solo" href="#/${items[0][0]}" data-nav="${items[0][0]}" data-grp="${gi}">${ic(items[0][2])}<span>${h === 'Gold' ? 'Gold' : h === 'Research' ? 'Backtest lab' : h}</span></a>`
+    : `<div class="tn-g" data-grp="${gi}"><button type="button" class="tn-b" aria-haspopup="true" aria-expanded="false" data-pages="${items.map(x => x[0]).join(' ')}">${ic(items[0][2])}<span>${h}</span>${chev}</button><div class="tn-m" role="menu">${items.map(item).join('')}</div></div>`).join('');
+  document.body.insertAdjacentHTML('afterbegin', `<div class="app">
+    <div class="main"><header class="top">${BRAND}<span class="ttl" id="ttl">Today</span>
+      <div class="statbox" role="status" aria-label="Data and sync status"><span class="pill hide-m" id="upd" hidden></span><span class="pill" id="mkt"><i></i><span>…</span></span><button class="pill" id="syncp" type="button" title="Journal sync">…</button></div>
+      <button class="btn primary sm" id="addTrade" type="button">${ic('plus')}<span class="hide-m">Trade</span></button><button class="btn icon ghost" id="themeB" type="button" aria-label="Switch theme">${ic('moon')}</button><button class="btn icon ghost hide-m" id="refreshB" type="button" aria-label="Refresh data">${ic('refresh')}</button>
+      <nav class="topnav" aria-label="Pages">${nav}</nav></header>
+      <main class="page" id="page" tabindex="-1"></main>
+      <footer class="foot-note">Rules-based candidates from your playbook, not advice. Check the chart, results date and news before every trade.</footer></div></div>
     <nav class="tabbar" aria-label="Main">${TABS.map(([k, t, i]) => `<a href="#/${k}" data-tab="${k}">${ic(i)}<span>${t}</span></a>`).join('')}<button type="button" id="moreB">${ic('more')}<span>More</span></button></nav>`);
+  topnav(); brandTilt(); topHeight();
   $('#themeB').onclick = () => { const cur = App.theme(); App.setTheme(cur === 'dark' ? 'light' : 'dark'); };
   $('#refreshB').onclick = () => App.reload(true);
   $('#addTrade').onclick = () => App.journal && App.journal.openForm(null);
@@ -75,6 +84,31 @@ function shell() {
     bg.onclick = e => { if (e.target === bg || e.target.closest('a')) bg.remove(); }; document.body.appendChild(bg);
   };
 }
+
+/* drop-down menus: open on hover (mouse) or tap/click, close on Escape, outside click or after choosing a page */
+function topnav() {
+  const nav = $('.topnav'); if (!nav) return; let tmr = 0;
+  const close = (except) => { clearTimeout(tmr); $$('.tn-g.open', nav).forEach(g => { if (g !== except) { g.classList.remove('open'); const b = $('.tn-b', g); if (b) b.setAttribute('aria-expanded', 'false'); } }); };
+  const open = g => { close(g); g.classList.add('open'); $('.tn-b', g).setAttribute('aria-expanded', 'true'); };
+  $$('.tn-g', nav).forEach(g => { const b = $('.tn-b', g); if (!b) return;
+    b.onclick = e => { e.stopPropagation(); g.classList.contains('open') ? close() : open(g); };
+    b.onkeydown = e => { if (e.key === 'ArrowDown') { e.preventDefault(); open(g); const a = $('.tn-m a', g); if (a) a.focus(); } };
+    g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(tmr); tmr = setTimeout(() => open(g), 60); } });
+    g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { clearTimeout(tmr); tmr = setTimeout(() => close(), 180); } });
+    $$('.tn-m a', g).forEach((a, i, all) => a.onkeydown = e => { if (e.key === 'ArrowDown' && all[i + 1]) { e.preventDefault(); all[i + 1].focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); (all[i - 1] || b).focus(); } }); });
+  nav.addEventListener('click', e => { if (e.target.closest('a')) close(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.topnav')) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('.tn-g.open')) { const g = $('.tn-g.open'); close(); const b = $('.tn-b', g); if (b) b.focus(); } });
+  addEventListener('hashchange', () => close());
+}
+/* the cube follows the pointer a little while it is over the brand (desktop only; off in calm mode and with reduced motion) */
+function brandTilt() {
+  const b = $('.brand3d'); if (!b) return; const c = $('.cube3d', b);
+  b.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || document.documentElement.hasAttribute('data-calm')) return; const r = b.getBoundingClientRect(); c.style.setProperty('--tx', ((e.clientY - r.top) / r.height - .5) * -26 + 'deg'); c.style.setProperty('--ty', ((e.clientX - r.left) / r.width - .5) * 40 + 'deg'); });
+  b.addEventListener('pointerleave', () => { c.style.removeProperty('--tx'); c.style.removeProperty('--ty'); });
+}
+/* sticky bars under the top bar use its real height */
+function topHeight() { const t = $('header.top'); if (!t) return; const set = () => document.documentElement.style.setProperty('--top-h', t.offsetHeight + 'px'); set(); if (window.ResizeObserver) new ResizeObserver(set).observe(t); }
 
 /* ---------- theme ---------- */
 App.theme = () => { const t = (store.get('tji_ui_v1', {}) || {}).theme || 'auto'; return t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; };
@@ -224,6 +258,7 @@ App.orbsInit = () => {
 App.render = () => {
   const { page } = App.route(), fn = App.pages[page] || App.pages.dashboard, el = $('#page');
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === page || (page === 'trade' && a.dataset.nav === App.route().q.get('s'))));
+  $$('.tn-g').forEach(g => g.classList.toggle('on', !!$('[data-nav].on', g) || g.classList.contains('tn-solo') && g.classList.contains('on')));
   $$('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === page));
   $('#ttl').textContent = TITLES[page] || 'DownerStuff';
   const keep = App._lastPage === page ? window.scrollY : 0;

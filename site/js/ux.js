@@ -8,7 +8,7 @@ const UX_KEY = 'ds_ux_v1';
 const DEF = { preset: 'midnight', accent: 'mono', cb: false, calm: false, density: 'comfortable', text: 'm', priv: false, softRed: true, dimOff: true, collapse: {} };
 const U = App.ux = { get: () => Object.assign({}, DEF, store.get(UX_KEY, {}) || {}) };
 U.set = (k, v) => { const p = U.get(); p[k] = v; store.set(UX_KEY, p); U.apply(); };
-U.VERSION = 35;
+U.VERSION = 36;
 
 /* ---------- appearance (items 2, 26, 28, 51-56, 60, 79, 246) ---------- */
 U.lowPower = () => { const p = U.get(); return p.calm || (matchMedia('(pointer:coarse)').matches && (navigator.connection && navigator.connection.saveData)); };
@@ -153,6 +153,11 @@ addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLower
 
 /* ---------- "What's new" after each update (item 300) ---------- */
 U.CHANGES = [
+  [36, '10 Dec 2026', [
+    'More room: the left sidebar is gone. Pages are in drop-down menus under the top bar (Today, Scanner, Gold, Journal, Backtest lab, Context, You). Phones keep the bottom tabs.',
+    'Cleaner look: no scroll bars. Scrolling with the mouse, trackpad, touch and keys works as before.',
+    'The update time, market and sync status sit in one small box on the right.',
+    'The DownerStuff brand is now a live 3D cube with a turning scanner · journal · analytics label. It follows your mouse and stops in calm mode.']],
   [35, '25 Nov 2026', [
     'Works offline with the last data, tells you when a new version is ready, and remembers your filters, recent symbols and pinned watchlist.',
     'Charts: measure tool, draw lines and boxes (saved with your journal), candle-by-candle replay, Heikin-Ashi and line styles, export the candles as CSV.',

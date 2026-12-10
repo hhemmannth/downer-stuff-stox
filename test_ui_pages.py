@@ -61,6 +61,12 @@ try:
                 body = pg.inner_text('#page')
                 check(f'{label}: {r} renders without a page error', 'This page hit an error' not in body, body[:160])
                 if 'dark' in label and r == PAGES[0]: check(f'{label}: the dark theme is applied', pg.evaluate("document.documentElement.getAttribute('data-theme')") == 'dark')
+                if r == PAGES[0]:                                                       # 10 Dec 2026 layout: no sidebar, drop-down menus, no scrollbars, status box
+                    check(f'{label}: no sidebar; the page uses the full width', pg.locator('aside.side').count() == 0 and pg.evaluate("document.querySelector('.main').getBoundingClientRect().left") < 2)
+                    check(f'{label}: menus on desktop, bottom tabs on phones', pg.locator('.topnav').is_visible() == label.startswith('desktop') and pg.locator('.tabbar').is_visible() != label.startswith('desktop'))
+                    check(f'{label}: no scrollbar takes space', pg.evaluate('innerWidth - document.documentElement.clientWidth') == 0)
+                    check(f'{label}: status in one small box', pg.locator('.statbox #mkt').count() == 1 and pg.locator('.statbox #syncp').count() == 1 and pg.evaluate("document.querySelector('.statbox').offsetHeight") <= 30)
+                    check(f'{label}: 3D brand present', pg.locator('.brand3d .cube3d .cube-f').count() == 6)
                 if not label.startswith('desktop'): check(f'{label}: {r} fits the screen width', pg.evaluate('document.documentElement.scrollWidth') <= vw[0] + 2, pg.evaluate('document.documentElement.scrollWidth'))
             real = sorted(set(e for e in errs if 'Failed to load resource' not in e and 'favicon' not in e))
             check(f'{label}: no console errors on any page', not real, real[:5]); ctx.close()
