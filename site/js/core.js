@@ -57,8 +57,8 @@ App.route = () => { const h = location.hash.replace(/^#\/?/, ''); const [p, q] =
 App.go = (page, q) => { location.hash = '#/' + page + (q ? '?' + new URLSearchParams(q).toString() : ''); };
 
 /* 10 Dec 2026: the left sidebar is replaced by a row of drop-down menus under the top bar (desktop); phones keep the bottom tab bar.
-   The brand is a live 3D cube with a turning "scanner · journal · analytics" prism. The update / market / sync pills sit in one small box on the right. */
-const CUBE = `<span class="cube3d" aria-hidden="true"><span class="cube-in"><i class="cube-f cube-f1">DS</i><i class="cube-f cube-f2"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 8h-2v7h2M12 3v18M12 6h-2v9h2M18 6v12M18 9h-2v5h2"/></svg></i><i class="cube-f cube-f3"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8M15 7h5v5"/></svg></i><i class="cube-f cube-f4"><svg viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 8h6M9 12h6M9 16h4"/></svg></i><i class="cube-f cube-f5">DS</i><i class="cube-f cube-f6"></i></span></span>`;
+   The brand is a live 3D logo (canvas, drawn in rails.js) with a turning "scanner · journal · analytics" prism. The update / market / sync pills sit in one small box on the right. */
+const CUBE = `<span class="logo3d" aria-hidden="true"><canvas></canvas></span>`;      // v37: the live canvas logo (rails.js draws it)
 const BRAND = `<a class="brand3d" href="#/dashboard" aria-label="DownerStuff: scanner, journal and analytics. Home">${CUBE}<span class="brand-txt"><b class="w3d" data-t="DownerStuff">DownerStuff</b><span class="prism" aria-hidden="true"><span class="prism-in"><em>scanner</em><em>journal</em><em>analytics</em></span></span></span></a>`;
 function shell() {
   const chev = '<svg class="tn-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>', chk = '<svg class="tn-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
@@ -73,7 +73,7 @@ function shell() {
       <main class="page" id="page" tabindex="-1"></main>
       <footer class="foot-note">Rules-based candidates from your playbook, not advice. Check the chart, results date and news before every trade.</footer></div></div>
     <nav class="tabbar" aria-label="Main">${TABS.map(([k, t, i]) => `<a href="#/${k}" data-tab="${k}">${ic(i)}<span>${t}</span></a>`).join('')}<button type="button" id="moreB">${ic('more')}<span>More</span></button></nav>`);
-  topnav(); brandTilt(); topHeight();
+  topnav(); if (App.logoStart) try { App.logoStart(); } catch (e) { console.error(e); } topHeight();
   $('#themeB').onclick = () => { const cur = App.theme(); App.setTheme(cur === 'dark' ? 'light' : 'dark'); };
   $('#refreshB').onclick = () => App.reload(true);
   $('#addTrade').onclick = () => App.journal && App.journal.openForm(null);
@@ -100,12 +100,6 @@ function topnav() {
   document.addEventListener('click', e => { if (!e.target.closest('.topnav')) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('.tn-g.open')) { const g = $('.tn-g.open'); close(); const b = $('.tn-b', g); if (b) b.focus(); } });
   addEventListener('hashchange', () => close());
-}
-/* the cube follows the pointer a little while it is over the brand (desktop only; off in calm mode and with reduced motion) */
-function brandTilt() {
-  const b = $('.brand3d'); if (!b) return; const c = $('.cube3d', b);
-  b.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || document.documentElement.hasAttribute('data-calm')) return; const r = b.getBoundingClientRect(); c.style.setProperty('--tx', ((e.clientY - r.top) / r.height - .5) * -26 + 'deg'); c.style.setProperty('--ty', ((e.clientX - r.left) / r.width - .5) * 40 + 'deg'); });
-  b.addEventListener('pointerleave', () => { c.style.removeProperty('--tx'); c.style.removeProperty('--ty'); });
 }
 /* sticky bars under the top bar use its real height */
 function topHeight() { const t = $('header.top'); if (!t) return; const set = () => document.documentElement.style.setProperty('--top-h', t.offsetHeight + 'px'); set(); if (window.ResizeObserver) new ResizeObserver(set).observe(t); }
