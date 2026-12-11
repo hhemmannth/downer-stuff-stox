@@ -38,14 +38,14 @@
   const toIST = (tz, h, m = 0) => ((h * 60 + m - tzOff(tz) + 330) % 1440 + 1440) % 1440;
   const inWin = (m, a, b) => a <= b ? m >= a && m < b : m >= a || m < b;
   const until = (m, a) => ((a - m) % 1440 + 1440) % 1440;
-  const card = (k, cls, title, body, right = '') => `<section class="rw ${cls}" data-k="${k}"><h3><span>${title}</span>${right}</h3>${body}</section>`;
+  const card = (k, cls, title, body, right = '') => `<section class="rcard ${cls}" data-k="${k}"><h3><span>${title}</span>${right}</h3>${body}</section>`;
 
   /* ---------- 1. today's two-trade limit ---------- */
   function wRing() {
     const ds = ctx().ds, n = Math.min(2, ds.n), arc = (i, on) => { const a0 = (-90 + 12 + i * 180) * Math.PI / 180, a1 = (-90 + 168 + i * 180) * Math.PI / 180, r = 44, c = 60;
       return `<path class="rg-seg${on ? ' on' : ''}" d="M${(c + r * Math.cos(a0)).toFixed(2)} ${(c + r * Math.sin(a0)).toFixed(2)} A${r} ${r} 0 0 1 ${(c + r * Math.cos(a1)).toFixed(2)} ${(c + r * Math.sin(a1)).toFixed(2)}"/>`; };
     const msg = ds.blocked ? `<b>Done for today.</b> ${ds.why === 'two losses today' ? 'Two losses.' : 'Two trades taken.'} Even an A+ waits.` : n === 1 ? '<b>1 left.</b> Only an A+ earns it.' : '<b>2 left.</b> A+ only.';
-    return card('ring', 'rw-ring' + (ds.blocked ? ' done' : ''), 'Today', `<div class="rg-wrap"><svg class="rg" viewBox="0 0 120 120" role="img" aria-label="${n} of 2 trades taken today">
+    return card('ring', 'rc-ring' + (ds.blocked ? ' done' : ''), 'Today', `<div class="rg-wrap"><svg class="rg" viewBox="0 0 120 120" role="img" aria-label="${n} of 2 trades taken today">
       <circle class="rg-tick" cx="60" cy="60" r="55"/><circle class="rg-in" cx="60" cy="60" r="34"/>${arc(0, n >= 1)}${arc(1, n >= 2)}
       <text x="60" y="65" text-anchor="middle" class="rg-n">${n}<tspan class="rg-of">/2</tspan></text><text x="60" y="81" text-anchor="middle" class="rg-l">TRADES</text></svg><i class="rg-floor" aria-hidden="true"></i></div>
       <p class="rl-msg">${msg}</p>${ds.losses && !ds.blocked ? `<p class="rl-sub bad" style="text-align:center">${ds.losses} loss today</p>` : ''}`);
@@ -65,27 +65,27 @@
     let d = new Date(now.ymd + 'T00:00:00Z'), days = 0; do { d = new Date(d.getTime() + 864e5); days++; } while (!trade(d.toISOString().slice(0, 10)) && days < 15);
     return { lbl: 'NSE opens ' + (days === 1 ? 'tomorrow' : d.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })), m: days * 1440 - now.min + 555 };
   }
+  /* The clock as a 24-hour timeline in IST: one row per market, the live one lit, a "now" line through all rows, and the
+     countdown on top. On Gold the rows are London and New York, with their busy opening hours in gold inside each session. */
   function wDial() {
-    const gold = R.seg() === 'gold', now = nowIST(), { S, K } = sessions(), c = 75, A = m => (m / 1440) * 2 * Math.PI - Math.PI / 2;
-    const P = (r, m) => `${(c + r * Math.cos(A(m))).toFixed(2)} ${(c + r * Math.sin(A(m))).toFixed(2)}`;
-    const arc = (r, a, b, cl) => { const span = ((b - a) % 1440 + 1440) % 1440; return `<path class="${cl}" d="M${P(r, a)} A${r} ${r} 0 ${span > 720 ? 1 : 0} 1 ${P(r, b)}"/>`; };
-    const wkend = now.dow === 0 || now.dow === 6, nseLive = App.marketOpen() && App.tradingDay();
-    let ticks = ''; for (let h = 0; h < 24; h++) ticks += `<path class="dl-t${h % 6 ? '' : ' big'}" d="M${P(h % 6 ? 70 : 67, h * 60)} L${P(73, h * 60)}"/>`;
-    const rs = [56, 51, 46], arcs = S.map((s, i) => arc(rs[i], s.a, s.b, 'dl-s' + (!wkend && inWin(now.min, s.a, s.b) ? ' live' : ''))).join('');
-    const inner = gold ? K.map(k => arc(39, k.a, k.b, 'dl-kz' + (!wkend && inWin(now.min, k.a, k.b) ? ' live' : ''))).join('') : arc(39, 555, 930, 'dl-nse' + (nseLive ? ' live' : ''));
+    const gold = R.seg() === 'gold', now = nowIST(), { S, K } = sessions(), wk = now.dow === 0 || now.dow === 6, nseLive = App.marketOpen() && App.tradingDay();
+    const pc = m => (m / 14.4).toFixed(2), segs = (a, b) => a <= b ? [[a, b]] : [[a, 1440], [0, b]];
+    const bar = (a, b, cl) => segs(a, b).map(([x, y]) => `<i class="${cl}" style="left:${pc(x)}%;width:${pc(y - x)}%"></i>`).join('');
+    const rows = gold
+      ? [{ n: 'London', s: S[1], k: K[0] }, { n: 'New York', s: S[2], k: K[1] }].map(r => ({ n: r.n, live: !wk && inWin(now.min, r.s.a, r.s.b), hot: !wk && inWin(now.min, r.k.a, r.k.b),
+          tip: `${r.n} ${hm(r.s.a)} to ${hm(r.s.b)}, busiest ${hm(r.k.a)} to ${hm(r.k.b)} IST`, html: bar(r.s.a, r.s.b, 'ses') + bar(r.k.a, r.k.b, 'kz') }))
+      : [{ n: 'NSE', a: 555, b: 930, cl: 'nse', live: nseLive }].concat(S.map(x => ({ n: x.n, a: x.a, b: x.b, cl: 'ses', live: !wk && inWin(now.min, x.a, x.b) })))
+          .map(r => ({ n: r.n, live: r.live, tip: `${r.n} ${hm(r.a)} to ${hm(r.b)} IST`, html: bar(r.a, r.b, r.cl) }));
     let big, sub;
     if (gold) {
-      if (wkend) { big = 'Weekend'; sub = 'reopens Monday'; }
-      else { const live = K.find(k => inWin(now.min, k.a, k.b)); if (live) { big = dur(until(now.min, live.b)); sub = live.n.replace(' open', '') + ' left'; } else { const nx = K.map(k => ({ k, m: until(now.min, k.a) })).sort((x, y) => x.m - y.m)[0]; big = dur(nx.m); sub = 'to ' + nx.k.n; } }
-    } else { const n = nextNSE(now); big = dur(n.m); sub = n.lbl.replace('NSE ', ''); }
-    const chip = (t, on, tip, cl = '') => `<span class="dl-c${on ? ' live' : ''}${cl}" title="${esc(tip)}"><i></i>${t}</span>`;
-    const chips = gold ? K.map(k => chip(k.n.replace(' open', ''), !wkend && inWin(now.min, k.a, k.b), `${k.n} ${hm(k.a)} to ${hm(k.b)} IST`, ' kz')).join('')
-      : chip('NSE', nseLive, 'NSE 9:15 am to 3:30 pm', ' nse') + S.map(s => chip(s.n === 'New York' ? 'NY' : s.n, !wkend && inWin(now.min, s.a, s.b), `${s.n} ${hm(s.a)} to ${hm(s.b)} IST`)).join('');
-    return card('dial', 'rw-dial' + (gold ? ' gold' : ''), gold ? 'Gold sessions' : 'Market clock', `<div class="dl-wrap"><svg class="dl" viewBox="0 0 150 150" role="img" aria-label="${esc(sub + ' ' + big)}">
-      <circle class="dl-face" cx="75" cy="75" r="74"/>${ticks}${arcs}${inner}
-      <g class="dl-hand" style="transform:rotate(${(now.min / 1440 * 360).toFixed(1)}deg)"><path d="M75 75 L75 5"/><circle cx="75" cy="5" r="2.6"/></g><circle class="dl-hub" cx="75" cy="75" r="30"/>
-      <text x="75" y="77" text-anchor="middle" class="dl-big">${esc(big)}</text><text x="75" y="90" text-anchor="middle" class="dl-sub">${esc(sub)}</text></svg></div>
-      <div class="dl-cs">${chips}</div>`, '<small class="rl-ist">IST</small>');
+      if (wk) { big = 'Weekend'; sub = 'Gold reopens on Monday'; }
+      else { const live = K.find(k => inWin(now.min, k.a, k.b)); if (live) { big = dur(until(now.min, live.b)); sub = `left in the ${live.n} hours`; } else { const nx = K.map(k => ({ k, m: until(now.min, k.a) })).sort((x, y) => x.m - y.m)[0]; big = dur(nx.m); sub = `until ${nx.k.n} · ${hm(nx.k.a)}`; } }
+    } else { const n = nextNSE(now); big = dur(n.m); sub = n.lbl === 'NSE closes in' ? 'until NSE closes · 3:30 pm' : n.lbl === 'NSE opens in' ? 'until NSE opens · 9:15 am' : n.lbl.replace('NSE opens', 'until NSE opens') + ' · 9:15 am'; }
+    return card('dial', 'rc-dial' + (gold ? ' gold' : ''), gold ? 'Gold sessions' : 'Market clock', `<div class="tl-hd"><b>${esc(big)}</b><span>${esc(sub)}</span></div>
+      <div class="tl"><div class="tl-n">${rows.map(r => `<span class="${r.live ? 'live' : ''}${r.hot ? ' hot' : ''}">${esc(r.n)}</span>`).join('')}</div>
+      <div class="tl-g">${rows.map(r => `<div class="tl-r${r.live ? ' live' : ''}" title="${esc(r.tip)}">${r.html}</div>`).join('')}<b class="tl-now" style="left:${pc(now.min)}%"></b>
+      <div class="tl-ax"><span style="left:25%">6 am</span><span style="left:50%">noon</span><span style="left:75%">6 pm</span></div></div></div>`,
+      `<small class="rl-ist">${hm(now.min)} IST</small>`);
   }
 
   /* ---------- 4. pre-trade checklist; folds into one line; "I took this" asks for it first ---------- */
@@ -95,7 +95,7 @@
   R.chkDone = set => { const v = chkGet().s[set] || []; return items(set).every((_, i) => v[i]); };
   function wCheck() {
     const set = chkSet(R.seg()), v = chkGet().s[set] || [], L = items(set), n = L.filter((_, i) => v[i]).length, open = !!pref().ckOpen;
-    return card('chk', 'rw-chk' + (n === 5 ? ' ready' : '') + (open ? ' open' : ''), `<button type="button" class="ck-h" data-cktoggle aria-expanded="${open}">Before you trade <b>${n}/5</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`,
+    return card('chk', 'rc-chk' + (n === 5 ? ' ready' : '') + (open ? ' open' : ''), `<button type="button" class="ck-h" data-cktoggle aria-expanded="${open}">Before you trade <b>${n}/5</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`,
       `<div class="ck-bar"><em style="width:${n * 20}%"></em></div><div class="ck-body"><ul class="ck">${L.map((t, i) => `<li><button type="button" data-ck="${set}|${i}" aria-pressed="${!!v[i]}"><i></i><span>${esc(t)}</span></button></li>`).join('')}</ul>
       <p class="rl-sub">${n === 5 ? 'Ready. Only if it is A+ and you have a trade left.' : '"I took this" asks for all five.'}${n ? ' <a href="#" data-ckreset>Clear</a>' : ''}</p></div>`);
   }
@@ -124,13 +124,13 @@
   }
   function wNext() {
     const seg = R.seg(), L = candidates(seg), s = L[0], kind = { swing: 'swing', options: 'option', intraday: 'intraday', gold: 'gold' }[seg] || 'setup', title = `Next A+ ${kind}`;
-    if (!App._firstLoadDone && !App.data.swing) return card('next', 'rw-next', title, '<p class="rl-sub">Loading the scan…</p>');
-    if (!s) return card('next', 'rw-next empty', title, `<div class="nx-none"><b>No A+ right now.</b><span>Waiting is a position.</span></div>`);
+    if (!App._firstLoadDone && !App.data.swing) return card('next', 'rc-next', title, '<p class="rl-sub">Loading the scan…</p>');
+    if (!s) return card('next', 'rc-next empty', title, `<div class="nx-none"><b>No A+ right now.</b><span>Waiting is a position.</span></div>`);
     const risk = isNum(s.entry) && isNum(s.sl) ? Math.abs(s.entry - s.sl) : null, rrv = risk && isNum(s.t1) ? Math.abs(s.t1 - s.entry) / risk : null;
     const href = s._sec === 'gold' ? '#/gold' : `#/trade?s=${s._sec}&id=${encodeURIComponent(s.symbol + '|' + (s.direction || 'long'))}`;
     const secN = { swing: 'Swing', options: 'Options', intraday: 'Intraday', gold: 'Gold' + (s._style ? ' · ' + s._style : '') }[s._sec], st = s.status ? String(s.status).split('(')[0].trim().toLowerCase() : '';
     const more = L.length > 1 ? `<a class="rl-more" href="${s._sec === 'gold' ? '#/gold' : '#/' + s._sec}" title="${L.length - 1} more A+ setups">+${L.length - 1}</a>` : '';
-    return card('next', 'rw-next', title, `<a class="nx" href="${href}"><div class="nx-top"><div class="nx-id"><b class="nx-sym">${esc(s.instrument || s.symbol)}</b>
+    return card('next', 'rc-next', title, `<a class="nx" href="${href}"><div class="nx-top"><div class="nx-id"><b class="nx-sym">${esc(s.instrument || s.symbol)}</b>
       <small>${s._sec !== 'swing' ? `<span class="rl-side ${s.direction === 'short' ? 'bad' : 'good'}">${s.direction === 'short' ? 'Short' : 'Long'}</span> ` : ''}${esc(secN)}${st ? ' · ' + esc(st) : ''}</small></div>${App.ui.ring(s.score || 0, s.max_score || 10)}</div>
       <div class="st3"><span><small>Entry</small><b>${fmt(s.entry, s.entry > 999 ? 1 : 2)}</b></span><span><small>Stop</small><b class="bad">${fmt(s.sl, s.sl > 999 ? 1 : 2)}</b></span><span><small>R:R</small><b class="good">${rrv ? '1:' + rrv.toFixed(1) : '-'}</b></span></div>${ladder(s)}</a>`, more);
   }
@@ -139,14 +139,14 @@
   function wPerf() {
     const seg = R.seg(), cats = CATS[seg], key = t => t.xkey || t.d, T = ctx().T.filter(t => t.closed && isNum(t.net) && (!cats || cats.includes(t.cat))).sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
     const title = 'Performance' + (SEGNAME[seg] ? ` · ${SEGNAME[seg]}` : '');
-    if (!T.length) return card('perf', 'rw-perf', title, '<p class="rl-sub">No closed trades here yet.</p>');
+    if (!T.length) return card('perf', 'rc-perf', title, '<p class="rl-sub">No closed trades here yet.</p>');
     const mon = todayIST().slice(0, 7), M = T.filter(t => key(t).slice(0, 7) === mon), net = M.reduce((a, t) => a + t.net, 0), win = M.length ? M.filter(t => t.res === 'Win').length / M.length : null;
     const Rm = M.filter(t => isNum(t.r)), avgR = Rm.length ? Rm.reduce((a, t) => a + t.r, 0) / Rm.length : null, sumR = Rm.reduce((a, t) => a + t.r, 0);
     let st = 0, sk = ''; for (let i = T.length - 1; i >= 0; i--) { const r = T[i].res; if (r === 'BE') continue; if (!sk) sk = r; if (r === sk) st++; else break; }
     const L = T.slice(-40); let c = 0; const pts = [0].concat(L.map(t => c += t.net)), mx = Math.max(...pts), mn = Math.min(...pts), sp = mx - mn || 1;
     const X = i => (i / (pts.length - 1 || 1)) * 196 + 2, Y = v => 5 + (mx - v) / sp * 46, line = pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
     const up = pts[pts.length - 1] >= 0, goal = +(((App.journal.J() || {}).set || {}).goalR || 0), gf = goal ? Math.max(0, Math.min(1, sumR / goal)) : 0;
-    return card('perf', 'rw-perf', title, `<div class="pf-curve ${up ? 'up' : 'down'}"><svg viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="Equity curve, last ${L.length} closed trades">
+    return card('perf', 'rc-perf', title, `<div class="pf-curve ${up ? 'up' : 'down'}"><svg viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="Equity curve, last ${L.length} closed trades">
         <defs><linearGradient id="pfG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="pf-s0"/><stop offset="1" class="pf-s1"/></linearGradient></defs>
         <path class="pf-0" d="M0 ${Y(0).toFixed(1)} H200"/><path class="pf-a" d="${line} L${X(pts.length - 1).toFixed(1)} 56 L2 56Z"/><path class="pf-l" d="${line}"/></svg></div>
       <div class="st3"><span><small>Month</small><b class="${cls(net)}">${M.length ? inrS(net) : '-'}</b></span><span><small>Win rate</small><b>${win == null ? '-' : Math.round(win * 100) + '%'}</b></span><span><small>Avg R</small><b class="${cls(avgR)}">${avgR == null ? '-' : rr(avgR, 1)}</b></span></div>
@@ -158,7 +158,7 @@
   function wToday() {
     const T = ctx().T.filter(t => t.d === todayIST());
     const li = t => `<li><span><b>${esc(t.inst || '?')}</b><small>${esc(t.cat || '')}${t.grade ? ' · ' + esc(t.grade) : ''}</small></span><em class="${t.open ? '' : cls(t.net)}">${t.open ? 'open' : isNum(t.r) ? rr(t.r, 1) : inrS(t.net)}</em></li>`;
-    return card('today', 'rw-today', "Today's trades", T.length ? `<ul class="td">${T.map(li).join('')}</ul>` : '<p class="rl-sub">None yet. Waiting for an A+ is the job.</p>', `<small class="rl-ist">${T.length}/2</small>`);
+    return card('today', 'rc-today', "Today's trades", T.length ? `<ul class="td">${T.map(li).join('')}</ul>` : '<p class="rl-sub">None yet. Waiting for an A+ is the job.</p>', `<small class="rl-ist">${T.length}/2</small>`);
   }
 
   /* ---------- 9. market (India or gold) and the next events ---------- */
@@ -184,7 +184,7 @@
       ${hiE ? `<div class="mk-cd"><small>Next high-impact</small><b>${esc(hiE.title)}</b><span class="mk-cdv">${dur((evTime(hiE) - now) / 6e4)}</span></div>` : ''}
       <ul class="mk-ev">${E.filter(e => e !== hiE).slice(0, 2).map(e => `<li class="${e.impact}"><i></i><span>${esc(e.title)}</span><b>${esc(when(e))}</b></li>`).join('')}</ul>`;
     const heads = page === 'market' ? (N.headlines || []).filter(h => h.impact === 'high').slice(0, 3) : [];
-    return card('mkt', 'rw-mkt', gold ? 'Gold and events' : 'Market and events', top + ev +
+    return card('mkt', 'rc-mkt', gold ? 'Gold and events' : 'Market and events', top + ev +
       (heads.length ? `<ul class="mk-hl">${heads.map(h => `<li><a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a><small>${esc(h.source || '')}${h.published ? ' · ' + ago(h.published) : ''}</small></li>`).join('')}</ul>` : ''));
   }
 
@@ -254,7 +254,7 @@
     e.preventDefault(); e.stopImmediatePropagation(); pass = Date.now() + 8000;
     App.toast(blocked ? `Your day is done (${ds.why}). Tap again only to log an earlier trade.` : 'Tick the 5 checks in the left panel first. Tap again to log anyway.', 5000);
     if (!blocked && !pref().ckOpen) { setPref({ ckOpen: true }); R.paint(); }
-    const c = $(blocked ? '.rw-ring' : '.rw-chk'); if (c) { c.classList.remove('nudge'); void c.offsetWidth; c.classList.add('nudge'); }
+    const c = $(blocked ? '.rc-ring' : '.rc-chk'); if (c) { c.classList.remove('nudge'); void c.offsetWidth; c.classList.add('nudge'); }
   }, true);
 
   /* ---------- smooth page changes ----------
