@@ -1,0 +1,1 @@
+{"workflow": "backtest", "at": "2026-12-05T15:54:39+05:30", "run": "47504402792", "files": ["data/backtest.json", "data/backtest_gold_positional.json", "data/backtest_gold_positional_trades.json", "data/backtest_gold_swing.json", "data/backtest_gold_swing_trades.json", "data/backtest_positional.json", "data/backtest_positional_trades.json", "data/backtest_trades.json"], "n": 8}
