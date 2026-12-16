@@ -22,6 +22,8 @@ permissions:
   contents: write                      # publishes to the gh-pages branch
 
 env:
+  DATA_REPO: ${{ vars.DATA_REPO }}            # private data repo (owner/name); empty = this repo's public gh-pages as before
+  DATA_TOKEN: ${{ secrets.DATA_TOKEN }}       # fine-grained token: contents read/write on DATA_REPO only
   PYTHONWARNINGS: ignore              # keeps the log readable (yfinance + pandas 3 deprecation spam)
   SWING_LUX_OB: ${{ vars.SWING_LUX_OB }}       # order block rule: empty or off = the older last-down-candle rule (default); on = the LuxAlgo rule (tested worse on swing)
   PLAYBOOK_V2: ${{ vars.PLAYBOOK_V2 }}     # your updated strategy is the SECONDARY one: off unless this repo variable is on

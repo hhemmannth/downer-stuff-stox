@@ -20,6 +20,10 @@ concurrency:
   group: replay
   cancel-in-progress: false
 
+env:
+  DATA_REPO: ${{ vars.DATA_REPO }}            # private data repo (owner/name); empty = this repo's public gh-pages as before
+  DATA_TOKEN: ${{ secrets.DATA_TOKEN }}       # fine-grained token: contents read/write on DATA_REPO only
+
 jobs:
   replay:
     runs-on: ubuntu-latest

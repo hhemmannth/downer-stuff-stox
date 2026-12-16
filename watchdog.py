@@ -3,7 +3,7 @@
 
 Runs every ~10 minutes (GitHub schedule, and ideally also from cron-job.org, because GitHub sometimes skips schedules).
   * No market-loop run running or queued      -> start one.
-  * A run is going but its heartbeat (data/health/loop.json on gh-pages) has been quiet for 20 minutes -> cancel it, start a fresh one.
+  * A run is going but its heartbeat (data/health/loop.json on gh-pages, in this repo or the private data repo) has been quiet for 20 minutes -> cancel it, start a fresh one.
   * Otherwise                                  -> do nothing.
 It only sends a phone push when it had to act. Outside 09:10-15:25 IST, on weekends and on NSE holidays it does nothing.
 Needs: GITHUB_TOKEN with actions: write (the workflow grants it). Optional: NTFY_TOPIC, NTFY_URL, PAGE_URL."""
@@ -52,6 +52,9 @@ def decide(now, runs, hb, trading=True, window=None, name='market-loop'):
     return 'ok', f'loop alive, last tick {beat:.0f} min ago', None
 
 def heartbeat(repo, token, path='data/health/loop.json'):
+    # With the private data repo (DATA_REPO + DATA_TOKEN, 16 Dec 2026) the heartbeat is read from there; otherwise from this repo's gh-pages.
+    if os.environ.get('DATA_REPO', '').strip() and os.environ.get('DATA_TOKEN', '').strip():
+        repo, token = os.environ['DATA_REPO'].strip(), os.environ['DATA_TOKEN'].strip()
     try:
         js = gh('GET', f'/repos/{repo}/contents/{path}?ref=gh-pages', token)
         return json.loads(base64.b64decode(js['content']).decode())

@@ -1,0 +1,59 @@
+name: migrate-data
+
+# One-time (16 Dec 2026): copies everything on this repo's public gh-pages branch (your scan data, paper-trade ledgers, alert state,
+# health files) into the gh-pages branch of your PRIVATE data repo, so nothing is lost when publishing moves there.
+# Run it once from the Actions tab AFTER setting the DATA_REPO variable and the DATA_TOKEN secret, and BEFORE the next scan.
+# It refuses to overwrite a data branch that already exists unless you tick "overwrite".
+on:
+  workflow_dispatch:
+    inputs:
+      overwrite:
+        description: Replace the private repo's gh-pages branch if it already exists
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the settings
+        env:
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+        run: |
+          if [ -z "$DATA_REPO" ] || [ -z "$DATA_TOKEN" ]; then
+            echo "::error::Set the DATA_REPO variable (owner/name of your private repo) and the DATA_TOKEN secret first."; exit 1; fi
+          if [ "$DATA_REPO" = "$GITHUB_REPOSITORY" ]; then echo "::error::DATA_REPO must be a different, private repo."; exit 1; fi
+          code=$(curl -s -o repo.json -w '%{http_code}' -H "Authorization: Bearer $DATA_TOKEN" "https://api.github.com/repos/$DATA_REPO")
+          if [ "$code" != "200" ]; then echo "::error::DATA_TOKEN cannot open $DATA_REPO (HTTP $code). Check the token's repository access."; exit 1; fi
+          if [ "$(jq -r .private repo.json)" != "true" ]; then echo "::error::$DATA_REPO is PUBLIC. Make it private first: that is the whole point."; exit 1; fi
+          echo "OK: $DATA_REPO is private and the token can open it."
+      - name: Copy the published branch into the private repo
+        env:
+          DATA_REPO: ${{ vars.DATA_REPO }}
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          SRC_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OVERWRITE: ${{ inputs.overwrite }}
+        run: |
+          set -e
+          git clone -q --depth 1 --branch gh-pages "https://x-access-token:$SRC_TOKEN@github.com/$GITHUB_REPOSITORY.git" pub
+          cd pub
+          echo "Files to copy: $(git ls-files | wc -l)"
+          git config user.name DownerStuffScreener; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          c=$(git commit-tree "HEAD^{tree}" -m "migrated from the public gh-pages branch")      # one fresh commit, no history (shallow-safe)
+          git remote add data "https://x-access-token:$DATA_TOKEN@github.com/$DATA_REPO.git"
+          if git ls-remote --exit-code --heads data gh-pages >/dev/null 2>&1; then
+            if [ "$OVERWRITE" != "true" ]; then echo "::error::$DATA_REPO already has a gh-pages branch. Nothing copied. Tick 'overwrite' only if you are sure."; exit 1; fi
+            git push -q --force data "$c:refs/heads/gh-pages"
+          else
+            git push -q data "$c:refs/heads/gh-pages"
+          fi
+          echo "Copied. From now on every run publishes to $DATA_REPO (private)."

@@ -127,7 +127,7 @@ JR.riskStatus = () => {
   const D = PnL.realized(T, d => d === td), W = PnL.realized(T, d => weekStart(d) === wk), M = PnL.realized(T, d => d.slice(0, 7) === mo);
   const day = D.net / cap, week = W.net / cap, month = M.net / cap, closed = T.filter(t => t.closed && t.net != null);
   const use = { day: PnL.limitUse(D.net, cap, S.dayLim), week: PnL.limitUse(W.net, cap, S.weekReview), month: PnL.limitUse(M.net, cap, S.monthStop) };
-  const ign = J.ign || {}, ackX = new Set(ign.xd || []), unknownT = T.filter(t => t.xdUnknown), recentUnknown = unknownT.filter(t => !ackX.has(t.id) && t.d >= new Date(Date.now() - 31 * 864e5).toISOString().slice(0, 10));
+  const ign = J.ign || {}, ackX = new Set(ign.xd || []), unknownT = T.filter(t => t.xdUnknown), recentUnknown = unknownT.filter(t => !ackX.has(t.id) && t.d >= new Date(Date.parse(todayIST() + 'T00:00:00Z') - 31 * 864e5).toISOString().slice(0, 10));   // the 31-day window counts from today's IST date (was the raw clock)
   const unreal = T.filter(t => t.open).reduce((a, t) => { let lp = null; try { lp = livePrice(t); } catch (e) { } const u = PnL.unrealized(t, t.q, lp); return u == null ? a : a + u; }, 0);   // separate: never in realized day/week P&L
   const openRisk = T.filter(t => t.open && t.risk).reduce((x, t) => x + t.risk, 0) / cap, intra = T.filter(t => t.d === td && t.cat === 'Intraday').length;
   const todayT = T.filter(t => t.d === td), trades = todayT.length, over = todayT.filter(t => t.didx > S.maxIntra);
