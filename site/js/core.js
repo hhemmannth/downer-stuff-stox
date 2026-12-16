@@ -113,10 +113,14 @@ function applyTheme() { const t = (store.get('tji_ui_v1', {}) || {}).theme || 'a
 const FILES = ['swing', 'options', 'intraday', 'market', 'news', 'signals_swing', 'signals_options', 'signals_intraday', 'health/loop'];
 const CACHE = 'ds_data_v1';
 App.reload = async (manual) => {
-  let got = 0;
+  let got = 0, denied = 0;
   await Promise.all(FILES.map(async f => {
-    try { const r = await fetch(`data/${f}.json?t=${Date.now()}`, { cache: 'no-store' }); if (r.ok) { App.data[f] = await r.json(); got++; } } catch (e) { }
+    try { const r = await fetch(`data/${f}.json?t=${Date.now()}`, { cache: 'no-store' }); if (r.ok) { App.data[f] = await r.json(); got++; } else if (r.status === 403) denied++; } catch (e) { if (navigator.onLine !== false) denied++; }
   }));
+  /* On Cloudflare the data sits behind your sign-in: when the 30-day sign-in runs out, data requests are turned away (or redirected to
+     the sign-in page, which a background request cannot follow). Say so, with one tap to sign in again, instead of quietly showing old data. */
+  const lost = !got && denied >= FILES.length - 1 && App.onCloudflare(); App._signinLost = lost;
+  let bar = $('#reauth'); if (lost && !bar) { document.body.insertAdjacentHTML('beforeend', '<a id="reauth" class="reauth" href="./" role="alert">Your sign-in has expired: tap to sign in again</a>'); } else if (!lost && bar) bar.remove();
   App.loaded.at = Date.now(); App._firstLoadDone = true; App.loaded.live = got > 0 || App.loaded.live; if (got) saveCache();
   paintChrome(); try { if (App.checkPriceAlerts) App.checkPriceAlerts(); } catch (e) { } if (manual !== 'silent') App.render(); if (manual === true) App.toast(got ? 'Data refreshed' : 'Could not reach the data: showing the last copy');
 };
@@ -180,7 +184,11 @@ App.riskBanner = () => {
 App.riskAct = (op, key) => { App.journal.ignoreAlert(op, key); if (op === 'off') App.toast('Risk banner is off. Turn it back on in Settings.'); else if (op === 'xd' || op === 'mute') App.toast('Done. Undo any time in Settings.'); return false; };
 App.LED = k => App.data['signals_' + k] || { signals: [], dropped: [], watch: {} };
 App.actionsUrl = () => actionsUrl();
-function actionsUrl() { const m = location.hostname.match(/^([^.]+)\.github\.io$/), repo = location.pathname.split('/').filter(Boolean)[0]; return m && repo ? `https://github.com/${m[1]}/${repo}/actions` : 'https://github.com'; }
+/* The code repo's Actions page. On GitHub Pages it is read from the address; on Cloudflare (downerstuff.pages.dev, 16 Dec 2026) the
+   address says nothing about the repo, so the known repo is used (it used to fall back to github.com's home page). */
+const CODE_REPO = 'hhemmannth/downer-stuff-stox';
+function actionsUrl() { const m = location.hostname.match(/^([^.]+)\.github\.io$/), repo = location.pathname.split('/').filter(Boolean)[0]; return `https://github.com/${m && repo ? m[1] + '/' + repo : CODE_REPO}/actions`; }
+App.onCloudflare = () => !/\.github\.io$/.test(location.hostname) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 function paintChrome() {
   const o = App.marketOpen(), mk = $('#mkt'); if (mk) { mk.className = 'pill ' + (o ? 'ok' : ''); mk.querySelector('span').textContent = o ? 'Market open' : 'Market closed'; }
   const r = App.route().page, src = r === 'swing' ? App.data.swing : (App.data.options || App.data.swing), up = $('#upd');
