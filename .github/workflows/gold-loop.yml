@@ -14,7 +14,7 @@ permissions:
   actions: write                       # queue the next gold loop
 
 env:
-  DATA_REPO: ${{ vars.DATA_REPO }}            # private data repo (owner/name); empty = this repo's public gh-pages as before
+  DATA_REPO: ${{ vars.DATA_REPO || 'hhemmannth/downer-stuff-data' }}   # private data repo; set the DATA_REPO variable to 'off' to publish publicly again
   DATA_TOKEN: ${{ secrets.DATA_TOKEN }}       # fine-grained token: contents read/write on DATA_REPO only
   PYTHONWARNINGS: ignore
   SWING_LUX_OB: ${{ vars.SWING_LUX_OB }}       # order block rule: empty or off = the older last-down-candle rule (default); on = the LuxAlgo rule (tested worse on swing)
@@ -41,7 +41,7 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          PAGE_URL: ${{ vars.PAGE_URL }}
+          PAGE_URL: ${{ vars.SITE_URL || 'https://downerstuff.pages.dev/' }}
           ALERTS_STATE: pub/state/alerts.json
           MIN_SCORE: ${{ vars.MIN_SCORE }}
           MAX_TRADES_PER_DAY: ${{ vars.MAX_TRADES_PER_DAY }}

@@ -16,7 +16,9 @@ os.environ.update(GITHUB_REPOSITORY='me/public', GITHUB_TOKEN='gh-tok')
 check('without DATA_REPO it publishes to this repo, as before', publish.remote_url() == 'https://x-access-token:gh-tok@github.com/me/public.git', publish.remote_url())
 os.environ.update(DATA_REPO='me/private-data', DATA_TOKEN='data-tok')
 check('with DATA_REPO + DATA_TOKEN it publishes to the private repo', publish.remote_url() == 'https://x-access-token:data-tok@github.com/me/private-data.git', publish.remote_url())
-os.environ['DATA_TOKEN'] = ''
+os.environ['DATA_REPO'] = 'off'
+check('DATA_REPO=off goes back to the public branch (the way back)', publish.remote_url() == 'https://x-access-token:gh-tok@github.com/me/public.git', publish.remote_url())
+os.environ.update(DATA_REPO='me/private-data', DATA_TOKEN='')
 try: publish.remote_url(); raised = False
 except RuntimeError as ex: raised = 'DATA_TOKEN' in str(ex)
 check('DATA_REPO without the token refuses (never falls back to the public branch)', raised)

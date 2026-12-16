@@ -42,7 +42,7 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          PAGE_URL: ${{ vars.PAGE_URL }}
+          PAGE_URL: ${{ vars.SITE_URL || 'https://downerstuff.pages.dev/' }}
           FORCE_IN: ${{ inputs.force }}
         run: |
           extra=""; if [ "$FORCE_IN" = "true" ]; then extra="--force"; fi

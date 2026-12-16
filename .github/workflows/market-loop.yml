@@ -18,7 +18,7 @@ permissions:
   actions: write                       # queue the next market loop before this one ends (the watchdog is the backup)
 
 env:
-  DATA_REPO: ${{ vars.DATA_REPO }}            # private data repo (owner/name); empty = this repo's public gh-pages as before
+  DATA_REPO: ${{ vars.DATA_REPO || 'hhemmannth/downer-stuff-data' }}   # private data repo; set the DATA_REPO variable to 'off' to publish publicly again
   DATA_TOKEN: ${{ secrets.DATA_TOKEN }}       # fine-grained token: contents read/write on DATA_REPO only
   PYTHONWARNINGS: ignore              # keeps the log readable (yfinance + pandas 3 deprecation spam)
   SWING_LUX_OB: ${{ vars.SWING_LUX_OB }}       # order block rule: empty or off = the older last-down-candle rule (default); on = the LuxAlgo rule (tested worse on swing)
@@ -53,7 +53,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          PAGE_URL: ${{ vars.PAGE_URL }}
+          PAGE_URL: ${{ vars.SITE_URL || 'https://downerstuff.pages.dev/' }}
           NTFY_MIN_SCORE: ${{ vars.NTFY_MIN_SCORE || '6' }}
           MIN_SCORE: ${{ vars.MIN_SCORE }}
           MAX_TRADES_PER_DAY: ${{ vars.MAX_TRADES_PER_DAY }}

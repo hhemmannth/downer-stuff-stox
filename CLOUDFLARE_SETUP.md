@@ -103,8 +103,10 @@ From now on every scan, loop, backtest and backup publishes to the private repo.
 15. Go to **Branches** and delete `gh-pages` in `downer-stuff-stox`. The private repo has everything.
 
 **Going back at any time:**
-1. Delete the `DATA_REPO` variable. Runs then publish to the public branch again.
+1. In `downer-stuff-stox`, add an Actions variable `DATA_REPO` = `off`. Runs then publish to the public branch again.
 2. Turn GitHub Pages back on.
+
+**Done for you on 16 Dec 2026:** the Cloudflare project `downerstuff` deploys from GitHub (no API token needed; ignore steps 6, 8 and 10). Sign-in (team `downerstuff`, your email only, 30-day sessions) and the project settings are set. The workflows default to the private repo and to `https://downerstuff.pages.dev/` for alert links. Set the variables `DATA_REPO` or `SITE_URL` only to override those.
 
 ## If something is wrong
 
