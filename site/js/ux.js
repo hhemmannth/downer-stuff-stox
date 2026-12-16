@@ -8,7 +8,7 @@ const UX_KEY = 'ds_ux_v1';
 const DEF = { preset: 'midnight', accent: 'mono', cb: false, calm: false, density: 'comfortable', text: 'm', priv: false, softRed: true, dimOff: true, collapse: {} };
 const U = App.ux = { get: () => Object.assign({}, DEF, store.get(UX_KEY, {}) || {}) };
 U.set = (k, v) => { const p = U.get(); p[k] = v; store.set(UX_KEY, p); U.apply(); };
-U.VERSION = 39;
+U.VERSION = 40;
 
 /* ---------- appearance (items 2, 26, 28, 51-56, 60, 79, 246) ---------- */
 U.lowPower = () => { const p = U.get(); return p.calm || (matchMedia('(pointer:coarse)').matches && (navigator.connection && navigator.connection.saveData)); };
@@ -153,6 +153,9 @@ addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLower
 
 /* ---------- "What's new" after each update (item 300) ---------- */
 U.CHANGES = [
+  [40, '16 Dec 2026', [
+    'Ready for private hosting on Cloudflare: the site can run behind a Cloudflare sign-in, with your scanner data read from a private repo. Until you switch, everything works from GitHub Pages as before.',
+    'Offline copy fixed for Cloudflare, which redirects index.html to the home address.']],
   [39, '11 Dec 2026', [
     'Fixed: the green reward bar on scanner cards had turned into a big box (it picked up a side-panel style). It is a thin red and green bar again.',
     'Fixed: card footers spilled past the card edge and broke "risk 6.3%" and "I took this" over two lines. They now wrap neatly with "I took this" on the right.',

@@ -1,4 +1,4 @@
-"""Publish the site to the gh-pages branch (GitHub Pages "Deploy from a branch").
+"""Publish the site and data to the gh-pages branch: of this repo (GitHub Pages), or of your private data repo when DATA_REPO is set (Cloudflare).
 Each publish is ONE orphan commit (no history, so the repo never grows) pushed with a lease, and files another writer
 changed in the meantime are merged in first, so the 5-minute loop, the gold loop and the manual/hourly runs never wipe each other's data.
 
@@ -18,9 +18,20 @@ def sh(args, cwd=None, check=True, inp=None):
     if check and r.returncode != 0: raise RuntimeError(f"{' '.join(args[:3])} failed: {r.stderr.strip()[:300]}")
     return r
 
+def data_repo():
+    """Where the published data lives. Since 16 Dec 2026 it can be a PRIVATE repo (variable DATA_REPO = owner/name, secret DATA_TOKEN with
+    contents read/write on it), served to you through Cloudflare behind a sign-in. Without DATA_REPO it is this repo's gh-pages branch, as before.
+    DATA_REPO set but no DATA_TOKEN is an error, never a silent fall-back to the public branch."""
+    repo, tok = os.environ.get('DATA_REPO', '').strip(), os.environ.get('DATA_TOKEN', '').strip()
+    if repo:
+        if not tok: raise RuntimeError('DATA_REPO is set but the DATA_TOKEN secret is missing: refusing to publish to the public branch instead')
+        return repo, tok
+    return os.environ['GITHUB_REPOSITORY'], os.environ['GITHUB_TOKEN']
+
 def remote_url():
     if os.environ.get('PUBLISH_REMOTE'): return os.environ['PUBLISH_REMOTE']
-    return f"https://x-access-token:{os.environ['GITHUB_TOKEN']}@github.com/{os.environ['GITHUB_REPOSITORY']}.git"
+    repo, tok = data_repo()
+    return f"https://x-access-token:{tok}@github.com/{repo}.git"
 
 def _tree(pub, ref):
     """{path: blob id} of a commit or tree."""
