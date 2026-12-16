@@ -1560,3 +1560,7 @@ html.rails-on .rails-fx{display:block}
 .gs-cap small{letter-spacing:.14em}
 .sc-lv .planned b{align-self:flex-start;max-width:100%}
 .sc-f .cf{cursor:help}
+
+/* v41 (16 Dec 2026): sign-in expired notice on Cloudflare */
+.reauth{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:150;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 13px var(--sans);text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap}
+@media (max-width:760px){.reauth{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
