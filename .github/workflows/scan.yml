@@ -22,7 +22,7 @@ permissions:
   contents: write                      # publishes to the gh-pages branch
 
 env:
-  DATA_REPO: ${{ vars.DATA_REPO || 'hhemmannth/downer-stuff-data' }}   # private data repo; set the DATA_REPO variable to 'off' to publish publicly again
+  DATA_REPO: ${{ vars.DATA_REPO || 'hhemmannth/downer-stuff' }}   # private data repo; set the DATA_REPO variable to 'off' to publish publicly again
   DATA_TOKEN: ${{ secrets.DATA_TOKEN }}       # fine-grained token: contents read/write on DATA_REPO only
   PYTHONWARNINGS: ignore              # keeps the log readable (yfinance + pandas 3 deprecation spam)
   SWING_LUX_OB: ${{ vars.SWING_LUX_OB }}       # order block rule: empty or off = the older last-down-candle rule (default); on = the LuxAlgo rule (tested worse on swing)

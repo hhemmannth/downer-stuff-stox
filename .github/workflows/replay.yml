@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DATA_REPO: ${{ vars.DATA_REPO || 'hhemmannth/downer-stuff-data' }}   # private data repo; set the DATA_REPO variable to 'off' to publish publicly again
+  DATA_REPO: ${{ vars.DATA_REPO || 'hhemmannth/downer-stuff' }}   # private data repo; set the DATA_REPO variable to 'off' to publish publicly again
   DATA_TOKEN: ${{ secrets.DATA_TOKEN }}       # fine-grained token: contents read/write on DATA_REPO only
 
 jobs:
