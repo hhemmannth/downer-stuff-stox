@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DATA_REPO: ${{ vars.DATA_REPO }}            # private data repo (owner/name); empty = this repo's public gh-pages as before
+  DATA_REPO: ${{ vars.DATA_REPO || 'hhemmannth/downer-stuff' }}   # private data repo; set the DATA_REPO variable to 'off' to publish publicly again
   DATA_TOKEN: ${{ secrets.DATA_TOKEN }}       # fine-grained token: contents read/write on DATA_REPO only
 
 jobs:
@@ -36,5 +36,5 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          PAGE_URL: ${{ vars.PAGE_URL }}
+          PAGE_URL: ${{ vars.SITE_URL || 'https://downerstuff.pages.dev/' }}
         run: python watchdog.py

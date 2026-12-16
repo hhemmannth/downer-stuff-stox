@@ -23,6 +23,7 @@ def data_repo():
     contents read/write on it), served to you through Cloudflare behind a sign-in. Without DATA_REPO it is this repo's gh-pages branch, as before.
     DATA_REPO set but no DATA_TOKEN is an error, never a silent fall-back to the public branch."""
     repo, tok = os.environ.get('DATA_REPO', '').strip(), os.environ.get('DATA_TOKEN', '').strip()
+    if repo.lower() in ('off', 'none', 'public'): repo = ''                 # DATA_REPO=off: back to this repo's public branch
     if repo:
         if not tok: raise RuntimeError('DATA_REPO is set but the DATA_TOKEN secret is missing: refusing to publish to the public branch instead')
         return repo, tok

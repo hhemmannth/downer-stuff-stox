@@ -21,7 +21,7 @@
 
 ## How it works
 
-`GitHub Actions` → publishes to **private repo `downer-stuff-data`** (branch gh-pages) → **Cloudflare function** `/data/*` (checks your sign-in, reads with a read-only token, 15 s memory) → **your browser**.
+`GitHub Actions` → publishes to **private repo `downer-stuff`** (branch gh-pages) → **Cloudflare function** `/data/*` (checks your sign-in, reads with a read-only token, 15 s memory) → **your browser**.
 The site files come from **Cloudflare Pages**, which redeploys only when you upload new code (a few times a month, far under the 500 free deploys).
 
 ---
@@ -32,13 +32,13 @@ Do this after 3:30 pm or at the weekend. Part A, step 5 moves publishing, so the
 
 1. **Create the repo.**
    - On GitHub, click **New repository**.
-   - Name it `downer-stuff-data`.
+   - Name it `downer-stuff`.
    - Choose **Private**.
    - Leave it empty: no README.
 2. **Create the publishing token.**
    - Go to **Settings → Developer settings → Fine-grained tokens → Generate new token**.
    - Name: `DownerStuff publish`. Expiration: 1 year. Put a reminder in your calendar.
-   - Repository access: **Only select repositories → downer-stuff-data**.
+   - Repository access: **Only select repositories → downer-stuff**.
    - Permissions → Repository → **Contents: Read and write**. Nothing else.
    - Copy the token.
 3. **Create the read-only token for Cloudflare.**
@@ -48,7 +48,7 @@ Do this after 3:30 pm or at the weekend. Part A, step 5 moves publishing, so the
    - Copy it and keep it for Part B, step 7.
 4. **Add the settings to `downer-stuff-stox`.**
    - Go to **Settings → Secrets and variables → Actions**.
-   - **Variables** tab: `DATA_REPO` = `hhemmannth/downer-stuff-data`.
+   - **Variables** tab: `DATA_REPO` = `hhemmannth/downer-stuff`.
    - **Secrets** tab: `DATA_TOKEN` = the token from step 2.
 5. **Copy your existing data across.**
    - Go to **Actions → migrate-data → Run workflow**.
@@ -65,7 +65,7 @@ From now on every scan, loop, backtest and backup publishes to the private repo.
    - When it asks for files, upload the `site` folder from this zip. The deploy workflow replaces it in step 10.
 7. **Add the project settings.**
    - Go to **Project → Settings → Variables and Secrets** and add these for **Production**.
-   - `DATA_REPO` (Text): `hhemmannth/downer-stuff-data`
+   - `DATA_REPO` (Text): `hhemmannth/downer-stuff`
    - `GH_TOKEN` (**Secret**): the read-only token from step 3
 8. **Let GitHub deploy for you.**
    - In Cloudflare, go to **My Profile → API Tokens → Create Token → Custom token**.
@@ -103,8 +103,10 @@ From now on every scan, loop, backtest and backup publishes to the private repo.
 15. Go to **Branches** and delete `gh-pages` in `downer-stuff-stox`. The private repo has everything.
 
 **Going back at any time:**
-1. Delete the `DATA_REPO` variable. Runs then publish to the public branch again.
+1. In `downer-stuff-stox`, add an Actions variable `DATA_REPO` = `off`. Runs then publish to the public branch again.
 2. Turn GitHub Pages back on.
+
+**Done for you on 16 Dec 2026:** the Cloudflare project `downerstuff` deploys from GitHub (no API token needed; ignore steps 6, 8 and 10). Sign-in (team `downerstuff`, your email only, 30-day sessions) and the project settings are set. The workflows default to the private repo and to `https://downerstuff.pages.dev/` for alert links. Set the variables `DATA_REPO` or `SITE_URL` only to override those.
 
 ## If something is wrong
 
@@ -112,5 +114,5 @@ From now on every scan, loop, backtest and backup publishes to the private repo.
 |---|---|
 | A run fails with "DATA_REPO is set but the DATA_TOKEN secret is missing" | Add the `DATA_TOKEN` secret (step 4). It deliberately refuses to publish publicly instead. |
 | `{"error":"Private data: Cloudflare Access is not set up yet"}` | Set `ACCESS_TEAM` and `ACCESS_AUD` (step 9), then run deploy-cloudflare again. Variables apply on the next deploy. |
-| `GitHub answered 401/403: check GH_TOKEN` | The read-only token expired or has no access to `downer-stuff-data`. Make a new one (step 3) and update `GH_TOKEN`. |
+| `GitHub answered 401/403: check GH_TOKEN` | The read-only token expired or has no access to `downer-stuff`. Make a new one (step 3) and update `GH_TOKEN`. |
 | Publishing fails after a year | The fine-grained tokens expired. Renew both and update `DATA_TOKEN` and `GH_TOKEN`. |

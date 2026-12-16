@@ -26,7 +26,7 @@ jobs:
     steps:
       - name: Check the settings
         env:
-          DATA_REPO: ${{ vars.DATA_REPO }}
+          DATA_REPO: ${{ vars.DATA_REPO || 'hhemmannth/downer-stuff' }}
           DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
         run: |
           if [ -z "$DATA_REPO" ] || [ -z "$DATA_TOKEN" ]; then
@@ -38,7 +38,7 @@ jobs:
           echo "OK: $DATA_REPO is private and the token can open it."
       - name: Copy the published branch into the private repo
         env:
-          DATA_REPO: ${{ vars.DATA_REPO }}
+          DATA_REPO: ${{ vars.DATA_REPO || 'hhemmannth/downer-stuff' }}
           DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
           SRC_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OVERWRITE: ${{ inputs.overwrite }}

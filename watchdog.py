@@ -53,7 +53,7 @@ def decide(now, runs, hb, trading=True, window=None, name='market-loop'):
 
 def heartbeat(repo, token, path='data/health/loop.json'):
     # With the private data repo (DATA_REPO + DATA_TOKEN, 16 Dec 2026) the heartbeat is read from there; otherwise from this repo's gh-pages.
-    if os.environ.get('DATA_REPO', '').strip() and os.environ.get('DATA_TOKEN', '').strip():
+    if os.environ.get('DATA_REPO', '').strip().lower() not in ('', 'off', 'none', 'public') and os.environ.get('DATA_TOKEN', '').strip():
         repo, token = os.environ['DATA_REPO'].strip(), os.environ['DATA_TOKEN'].strip()
     try:
         js = gh('GET', f'/repos/{repo}/contents/{path}?ref=gh-pages', token)
