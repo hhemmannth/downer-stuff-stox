@@ -1,0 +1,1 @@
+{"workflow": "scan", "at": "2026-12-16T10:25:52+05:30", "run": "49721686817", "files": ["data/breadth.json", "data/explain.json", "data/health/alerts_log.json", "data/health/checks_history.json", "data/health/swing.json", "data/health/validation.json", "data/liquid.json", "data/sectors.json", "data/signals_swing.json", "data/swing.json", "data/swing_charts.json"], "n": 11}
