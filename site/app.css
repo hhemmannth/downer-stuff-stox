@@ -1564,3 +1564,9 @@ html.rails-on .rails-fx{display:block}
 /* v41 (16 Dec 2026): sign-in expired notice on Cloudflare */
 .reauth{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:150;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 13px var(--sans);text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap}
 @media (max-width:760px){.reauth{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+
+/* v42 (18 Dec 2026): trade form review. The five questions sit two to a row (they used w6/w12, which this 4-column grid does not have,
+   so each squeezed into a quarter); within a row the answer boxes line up at the bottom however many lines the questions take. */
+.fgrid.rev5{align-items:stretch}
+.fgrid.rev5 .field{justify-content:space-between}
+.fgrid.rev5 .field label{line-height:1.35}
