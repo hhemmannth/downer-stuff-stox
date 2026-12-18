@@ -1,7 +1,7 @@
 /* DownerStuff service worker (items 317, 318, 329). The app opens without signal using the last copy on this phone.
    App files (versioned with ?v=) come from the cache first; data files come from the network first, falling back to the last good copy.
    A new upload changes the version, so the next visit fetches the new files and the page offers a one-tap update. */
-const VERSION = 'ds-v41';
+const VERSION = 'ds-v42';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 /* Cloudflare Pages answers index.html with a redirect to / (pretty URLs). A redirected response must not be cached and served for a page
    visit (Chrome and Safari refuse it), so each shell file is stored as a clean copy (16 Dec 2026). */
